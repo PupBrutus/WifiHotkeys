@@ -17,8 +17,11 @@ Switch numbering is row-major:
 - `16 = R4-C4`
 
 GPIO mapping:
-- Rows: `GP5 (R1)`, `GP4 (R2)`, `GP3 (R3)`, `GP2 (R4)`
+- Rows: `GP2 (R1)`, `GP3 (R2)`, `GP4 (R3)`, `GP5 (R4)` (as the PCB in `hardware/` wires them)
 - Cols: `GP6 (C1)`, `GP7 (C2)`, `GP8 (C3)`, `GP9 (C4)`
+
+A hand-wired build with the rows the other way round (`GP5 (R1)` ... `GP2 (R4)`) adds
+`HOTKEYS_ROWS_REVERSED = 1` to its `settings.toml`, and the button numbers then match the keypad's.
 
 ## Software requirements
 

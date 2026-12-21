@@ -44,8 +44,12 @@ HTTP_STATUS_PHRASES = {
 
 # The only board-specific lines: change these pin names to move to another board
 # (an ESP32-S3, say). Diodes point from the columns to the rows (anodes on the column side).
-# Rows are listed R1..R4; they are wired in reverse (R1 on GP5 ... R4 on GP2).
-ROW_PINS = [board.GP5, board.GP4, board.GP3, board.GP2]
+# Rows are listed R1..R4: R1 on GP2 ... R4 on GP5, as the PCB in hardware/ wires them. A build
+# wired the other way round (R1 on GP5 ... R4 on GP2) sets HOTKEYS_ROWS_REVERSED = 1 in
+# settings.toml, so button numbers still match the keypad's.
+ROW_PINS = [board.GP2, board.GP3, board.GP4, board.GP5]
+if str(os.getenv("HOTKEYS_ROWS_REVERSED") or "").strip().lower() in ("1", "true", "yes"):
+    ROW_PINS.reverse()
 COL_PINS = [board.GP6, board.GP7, board.GP8, board.GP9]
 BUTTON_COUNT = len(ROW_PINS) * len(COL_PINS)
 
