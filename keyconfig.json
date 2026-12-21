@@ -1,9 +1,10 @@
 {
   "version": 1,
+  "holdMs": 1000,
   "commands": {
     "previousPreset": {
       "name": "Previous Preset",
-      "description": "ProjectMAR: load previous preset (P)",
+      "description": "VisualizerPi: load the previous preset (P)",
       "icon": "previous",
       "type": "hotkey",
       "keys": ["P"],
@@ -11,7 +12,7 @@
     },
     "nextPreset": {
       "name": "Next Preset",
-      "description": "ProjectMAR: load next preset (N)",
+      "description": "VisualizerPi: load the next preset (N)",
       "icon": "next",
       "type": "hotkey",
       "keys": ["N"],
@@ -19,59 +20,77 @@
     },
     "presetLock": {
       "name": "Lock Preset",
-      "description": "ProjectMAR: toggle preset lock (Space)",
+      "description": "VisualizerPi: lock or unlock the current preset (Space)",
       "icon": "lock",
       "type": "hotkey",
       "keys": ["SPACE"],
       "hardwareButton": 3
     },
+    "favoriteToggle": {
+      "name": "Favorite",
+      "description": "VisualizerPi: add the preset to, or remove it from, favorites; a green or red square shows top right (L)",
+      "icon": "favorite",
+      "type": "hotkey",
+      "keys": ["L"],
+      "hardwareButton": 4
+    },
     "shuffleToggle": {
       "name": "Shuffle",
-      "description": "ProjectMAR: toggle playlist shuffle (Ctrl+Y)",
+      "description": "VisualizerPi: turn shuffle on or off (Ctrl+Y)",
       "icon": "shuffle",
       "type": "hotkey",
       "keys": ["CONTROL", "Y"],
-      "hardwareButton": 4
-    },
-    "beatSensitivityUp": {
-      "name": "Beat Sensitivity +",
-      "description": "ProjectMAR: increase beat sensitivity by 0.1 (Up Arrow)",
-      "icon": "up",
-      "type": "hotkey",
-      "keys": ["UP_ARROW"],
       "hardwareButton": 5
-    },
-    "beatSensitivityDown": {
-      "name": "Beat Sensitivity -",
-      "description": "ProjectMAR: decrease beat sensitivity by 0.1 (Down Arrow)",
-      "icon": "down",
-      "type": "hotkey",
-      "keys": ["DOWN_ARROW"],
-      "hardwareButton": 6
     },
     "fullscreenToggle": {
       "name": "Fullscreen",
-      "description": "ProjectMAR: toggle fullscreen (Ctrl+F; Escape does the same)",
+      "description": "VisualizerPi: switch between fullscreen and window (Ctrl+F; Esc or right-click do the same)",
       "icon": "fullscreen",
       "type": "hotkey",
       "keys": ["CONTROL", "F"],
+      "hardwareButton": 6
+    },
+    "nextAudioDevice": {
+      "name": "Audio Device",
+      "description": "VisualizerPi: switch to the next audio capture device (Ctrl+I)",
+      "icon": "audio",
+      "type": "hotkey",
+      "keys": ["CONTROL", "I"],
       "hardwareButton": 7
     },
-    "deletePreset": {
-      "name": "Delete Preset",
-      "description": "ProjectMAR: permanently delete the current preset file from disk (Delete). Web only, no hardware button.",
+    "beatSensitivityUp": {
+      "name": "Beat Sensitivity +",
+      "description": "VisualizerPi: raise beat sensitivity (Up Arrow; no visible effect)",
+      "icon": "up",
+      "type": "hotkey",
+      "keys": ["UP_ARROW"],
+      "hardwareButton": 8
+    },
+    "beatSensitivityDown": {
+      "name": "Beat Sensitivity -",
+      "description": "VisualizerPi: lower beat sensitivity (Down Arrow; no visible effect)",
+      "icon": "down",
+      "type": "hotkey",
+      "keys": ["DOWN_ARROW"],
+      "hardwareButton": 12
+    },
+    "removePreset": {
+      "name": "Remove Preset",
+      "description": "VisualizerPi: remove the current preset and move its file to preset_backup/ (Delete). Hold button 13 for holdMs; a tap does nothing.",
       "icon": "delete",
       "type": "hotkey",
       "keys": ["DELETE"],
-      "hardwareButton": null
+      "hardwareButton": null,
+      "hardwareHold": 13
     },
-    "exitProjectMAR": {
-      "name": "Exit ProjectMAR",
-      "description": "ProjectMAR: quit the application (Ctrl+Q). Web only, no hardware button.",
+    "quitVisualizerPi": {
+      "name": "Quit VisualizerPi",
+      "description": "VisualizerPi: quit the application (Ctrl+Q). Hold button 16 for holdMs; a tap does nothing.",
       "icon": "exit",
       "type": "hotkey",
       "keys": ["CONTROL", "Q"],
-      "hardwareButton": null
+      "hardwareButton": null,
+      "hardwareHold": 16
     }
   }
 }
