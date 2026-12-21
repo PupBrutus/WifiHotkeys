@@ -10,6 +10,8 @@ param(
 
     [switch]$CleanLib,
 
+    [switch]$ReplaceConfig,
+
     [switch]$NoMonitor
 )
 
@@ -121,9 +123,19 @@ $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 $filesToCopy = @(
     @{ Source = (Join-Path $scriptRoot 'boot.py'); Target = (Join-Path $targetRoot 'boot.py') },
-    @{ Source = (Join-Path $scriptRoot 'code.py'); Target = (Join-Path $targetRoot 'code.py') },
-    @{ Source = (Join-Path $scriptRoot 'keyconfig.json'); Target = (Join-Path $targetRoot 'keyconfig.json') }
+    @{ Source = (Join-Path $scriptRoot 'code.py'); Target = (Join-Path $targetRoot 'code.py') }
 )
+
+# keyconfig.json is the board's runtime config: commands and tap/hold bindings saved from the
+# web editor live only there. Seed it on a fresh board; replace it only when asked to.
+$configSource = Join-Path $scriptRoot 'keyconfig.json'
+$configTarget = Join-Path $targetRoot 'keyconfig.json'
+if ($ReplaceConfig -or -not (Test-Path -LiteralPath $configTarget)) {
+    $filesToCopy += @{ Source = $configSource; Target = $configTarget }
+}
+else {
+    Write-Warning "Keeping the board's keyconfig.json (it may hold edits made in the web UI). Use -ReplaceConfig to overwrite it with the repository copy."
+}
 
 $settingsPath = Join-Path $scriptRoot 'settings.toml'
 if (-not $SkipSettings) {

@@ -68,6 +68,8 @@ Notes:
 Optional flags:
 - `-SkipSettings` (do not copy `settings.toml`)
 - `-CleanLib` (remove target `lib/` before copying)
+- `-ReplaceConfig` (overwrite the board's `keyconfig.json` with the repository copy; by default it is copied
+  only to a board that has none, so commands saved from the web UI survive a redeploy)
 - `-NoMonitor` (skip serial monitoring after deploy)
 - `-SerialPort COM7` (force specific serial port for monitoring)
 - `-BaudRate 115200` (default baud for monitor)
