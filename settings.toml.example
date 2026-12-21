@@ -1,0 +1,7 @@
+CIRCUITPY_WIFI_SSID = "your-ssid"
+CIRCUITPY_WIFI_PASSWORD = "your-password"
+HOTKEYS_API_TOKEN = "set-a-long-random-token"
+# Name shown as the web page's title and heading (default "WiFi Hotkeys"), to tell boards apart.
+# HOTKEYS_DEVICE_NAME = "Desk Pad"
+# Uncomment for a build wired with R1 on GP5 ... R4 on GP2 (the PCB wires R1 on GP2).
+# HOTKEYS_ROWS_REVERSED = 1

@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "holdMs": 1000,
+  "commands": {
+    "previousPreset": {
+      "name": "Previous Preset",
+      "description": "VisualizerPi: load the previous preset (P)",
+      "icon": "previous",
+      "type": "hotkey",
+      "keys": [
+        "P"
+      ],
+      "hardwareButton": 1
+    },
+    "nextPreset": {
+      "name": "Next Preset",
+      "description": "VisualizerPi: load the next preset (N)",
+      "icon": "next",
+      "type": "hotkey",
+      "keys": [
+        "N"
+      ],
+      "hardwareButton": 4
+    },
+    "presetLock": {
+      "name": "Lock Preset",
+      "description": "VisualizerPi: lock or unlock the current preset (Space)",
+      "icon": "lock",
+      "type": "hotkey",
+      "keys": [
+        "SPACE"
+      ],
+      "hardwareButton": 9
+    },
+    "favoriteToggle": {
+      "name": "Favorite",
+      "description": "VisualizerPi: add the preset to, or remove it from, favorites; a green or red square shows top right (L)",
+      "icon": "favorite",
+      "type": "hotkey",
+      "keys": [
+        "L"
+      ],
+      "hardwareButton": 5
+    },
+    "shuffleToggle": {
+      "name": "Shuffle",
+      "description": "VisualizerPi: turn shuffle on or off (Ctrl+Y)",
+      "icon": "shuffle",
+      "type": "hotkey",
+      "keys": [
+        "CONTROL",
+        "Y"
+      ],
+      "hardwareButton": 12
+    },
+    "fullscreenToggle": {
+      "name": "Fullscreen",
+      "description": "VisualizerPi: switch between fullscreen and window (Ctrl+F; Esc or right-click do the same). Hold button 14 for holdMs; a tap does nothing.",
+      "icon": "fullscreen",
+      "type": "hotkey",
+      "keys": [
+        "CONTROL",
+        "F"
+      ],
+      "hardwareButton": null,
+      "hardwareHold": 14
+    },
+    "nextAudioDevice": {
+      "name": "Audio Device",
+      "description": "VisualizerPi: switch to the next audio capture device (Ctrl+I). Hold button 15 for holdMs; a tap does nothing.",
+      "icon": "audio",
+      "type": "hotkey",
+      "keys": [
+        "CONTROL",
+        "I"
+      ],
+      "hardwareButton": null,
+      "hardwareHold": 15
+    },
+    "beatSensitivityUp": {
+      "name": "Beat Sensitivity +",
+      "description": "VisualizerPi: raise beat sensitivity (Up Arrow; no visible effect)",
+      "icon": "up",
+      "type": "hotkey",
+      "keys": [
+        "UP_ARROW"
+      ],
+      "hardwareButton": 2
+    },
+    "beatSensitivityDown": {
+      "name": "Beat Sensitivity -",
+      "description": "VisualizerPi: lower beat sensitivity (Down Arrow; no visible effect)",
+      "icon": "down",
+      "type": "hotkey",
+      "keys": [
+        "DOWN_ARROW"
+      ],
+      "hardwareButton": 3
+    },
+    "removePreset": {
+      "name": "Remove Preset",
+      "description": "VisualizerPi: remove the current preset and move its file to preset_backup/ (Delete). Hold button 13 for holdMs; a tap does nothing.",
+      "icon": "delete",
+      "type": "hotkey",
+      "keys": [
+        "DELETE"
+      ],
+      "hardwareButton": null,
+      "hardwareHold": 13
+    },
+    "quitVisualizerPi": {
+      "name": "Quit VisualizerPi",
+      "description": "VisualizerPi: quit the application (Ctrl+Q). Hold button 16 for holdMs; a tap does nothing.",
+      "icon": "exit",
+      "type": "hotkey",
+      "keys": [
+        "CONTROL",
+        "Q"
+      ],
+      "hardwareButton": null,
+      "hardwareHold": 16
+    }
+  }
+}

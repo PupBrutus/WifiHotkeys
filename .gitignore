@@ -1,3 +1,10 @@
 /Backup
-html-shortcuts-config.json
 /adafruit-circuitpython-bundle-9.x-mpy-20250228
+settings.toml
+
+# KiCad per-user state and lock files, scratch output from the design scripts
+*.kicad_prl
+*.lck
+fp-info-cache
+hardware/tmp/
+__pycache__/
