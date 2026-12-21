@@ -104,3 +104,4 @@ if vol > 1e-3:
     fails.append(f"cover and tray share {vol:.3f} mm^3")
 
 print("RESULT:", "OK" if not fails else "FAILED\n  " + "\n  ".join(fails))
+sys.exit(1 if fails else 0)

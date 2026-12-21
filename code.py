@@ -531,10 +531,13 @@ def process_pending_holds(now_ticks):
 
 
 def release_all_buttons():
+    """Let go of everything: pending taps/holds, whileHeld buttons, the Alt-Tab hold and any
+    {KEY:DOWN} left by a message. Used on config changes and to recover from key errors."""
     pending_holds.clear()
-    for keycodes in held_keys.values():
-        unhold_keys(keycodes)
     held_keys.clear()
+    release_all_holds()
+    held_refs.clear()
+    keyboard.release_all()
 
 
 def send_text_message(text):
