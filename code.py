@@ -48,7 +48,9 @@ ROW_PINS = [board.GP2, board.GP3, board.GP4, board.GP5]
 COL_PINS = [board.GP6, board.GP7, board.GP8, board.GP9]
 BUTTON_COUNT = len(ROW_PINS) * len(COL_PINS)
 
-USB_DISABLE_PIN = board.GP16
+# The CIRCUITPY-drive switch is read in boot.py (its own USB_DISABLE_PIN); kept here to match it
+# and the PCB (SW18 on GP18).
+USB_DISABLE_PIN = board.GP18
 WIFI_DISABLE_PIN = board.GP15
 
 

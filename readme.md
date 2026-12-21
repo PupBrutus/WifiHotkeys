@@ -231,7 +231,7 @@ On boot, app verifies writable storage with a temp file check.
   - save operation uses atomic write (`keyconfig.json.tmp` then rename)
 - Request limits:
   - JSON request body max: 4096 bytes
-  - message text max: 500 characters
+  - message text max: 2048 characters
 
 ## Troubleshooting
 

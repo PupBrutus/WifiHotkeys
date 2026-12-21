@@ -1,5 +1,6 @@
 """Layout properties DRC does not check. Run: cad run layout_checks.py"""
 import math
+import sys
 from collections import defaultdict
 from cad import kicad_pcb, kicad_sch
 
@@ -62,3 +63,20 @@ small = [(t.text, t.layer, t.size) for t in silk if height(t) < JLC["silk_h"] - 
 print(f"silkscreen texts: {len(silk)}; under {JLC['silk_h']} mm high: {small[:6]}")
 edge = board.outline
 print("narrowest track %.2f mm (JLCPCB min %.2f)" % (min(t.width for t in board.tracks), JLC["track"]))
+
+# Exit status: fail on anything that would block ordering (detours are only reported).
+problems = []
+if diff:
+    problems.append(f"{len(diff)} pin(s) differ from the schematic")
+if off:
+    problems.append(f"{len(off)} segment(s) off 45-degree steps")
+if min(rings) < JLC["ring"]:
+    problems.append(f"via ring {min(rings):.3f} mm under {JLC['ring']}")
+if min(pad_rings)[0] < JLC["ring"]:
+    problems.append("plated pad ring %.3f mm at %s.%s" % min(pad_rings))
+if small:
+    problems.append(f"{len(small)} silkscreen text(s) under {JLC['silk_h']} mm")
+if min(t.width for t in board.tracks) < JLC["track"]:
+    problems.append("track narrower than %.2f mm" % JLC["track"])
+print("RESULT:", "OK" if not problems else "FAILED\n  " + "\n  ".join(problems))
+sys.exit(1 if problems else 0)
