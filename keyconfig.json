@@ -55,25 +55,27 @@
     },
     "fullscreenToggle": {
       "name": "Fullscreen",
-      "description": "VisualizerPi: switch between fullscreen and window (Ctrl+F; Esc or right-click do the same)",
+      "description": "VisualizerPi: switch between fullscreen and window (Ctrl+F; Esc or right-click do the same). Hold button 14 for holdMs; a tap does nothing.",
       "icon": "fullscreen",
       "type": "hotkey",
       "keys": [
         "CONTROL",
         "F"
       ],
-      "hardwareButton": 8
+      "hardwareButton": null,
+      "hardwareHold": 14
     },
     "nextAudioDevice": {
       "name": "Audio Device",
-      "description": "VisualizerPi: switch to the next audio capture device (Ctrl+I)",
+      "description": "VisualizerPi: switch to the next audio capture device (Ctrl+I). Hold button 15 for holdMs; a tap does nothing.",
       "icon": "audio",
       "type": "hotkey",
       "keys": [
         "CONTROL",
         "I"
       ],
-      "hardwareButton": 7
+      "hardwareButton": null,
+      "hardwareHold": 15
     },
     "beatSensitivityUp": {
       "name": "Beat Sensitivity +",
