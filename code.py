@@ -546,6 +546,7 @@ def release_all_buttons():
     cancel_message()
     release_all_holds()
     held_refs.clear()
+    message_held.clear()
     keyboard.release_all()
 
 
@@ -556,6 +557,7 @@ def release_all_buttons():
 MESSAGE_STEP_MS = 10
 MAX_QUEUED_STEPS = 2 * MAX_MESSAGE_CHARS
 message_steps = []      # (action, keycodes): action is "tap", "hold" or "unhold"
+message_held = {}       # keycode -> holds taken by {KEY:DOWN} and not yet let go by {KEY:UP}
 message_next = 0        # index of the next step to type
 message_last_ticks = 0
 
@@ -616,9 +618,33 @@ def process_message_queue(now_ticks):
         message_steps.clear()
         message_next = 0
     try:
-        {"tap": tap_keys, "hold": hold_keys, "unhold": unhold_keys}[action](list(keycodes))
+        run_message_step(action, list(keycodes))
     except ValueError as error:
         print("Message key skipped:", error)
+
+
+def run_message_step(action, keycodes):
+    """Type one message step. {KEY:UP} lets go only of a hold that a {KEY:DOWN} of a message
+    took; an UP with no matching DOWN is skipped, so it can't release a key that a whileHeld
+    button or the Alt-Tab hold is holding."""
+    if action == "tap":
+        tap_keys(keycodes)
+    elif action == "hold":
+        hold_keys(keycodes)
+        for k in keycodes:
+            message_held[k] = message_held.get(k, 0) + 1
+    else:
+        owned = [k for k in keycodes if message_held.get(k)]
+        if len(owned) < len(keycodes):
+            print("Message key-up skipped: no matching key-down in a message")
+        for k in owned:
+            count = message_held[k] - 1
+            if count > 0:
+                message_held[k] = count
+            else:
+                del message_held[k]
+        if owned:
+            unhold_keys(owned)
 
 
 def cancel_message():
