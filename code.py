@@ -1211,6 +1211,15 @@ while True:
             print("Server poll error:", error)
 
     # WiFi disable switch is evaluated only at boot.
+    if keys.events.overflowed:
+        # Events were lost, so presses and releases may no longer pair up. Check before running
+        # anything queued: a press whose release was dropped would otherwise look held and fire
+        # its hold command (Remove preset, say). Let go of everything, drop the queue unread and
+        # rescan (keys still down then report a fresh press).
+        print("Key events overflowed; releasing held keys")
+        keys.events.clear()
+        release_all_buttons()
+        keys.reset()
     try:
         while keys.events.get_into(key_event):
             handle_key_event(key_event.key_number + 1, key_event.pressed, key_event.timestamp)
@@ -1220,13 +1229,6 @@ while True:
         # Never let one bad press stop scanning: report it and let go of every held key.
         print("Key handling error:", error)
         release_all_buttons()
-    if keys.events.overflowed:
-        # Events were lost, so presses and releases may no longer pair up: let go of
-        # everything and rescan (keys still down then report a fresh press).
-        print("Key events overflowed; releasing held keys")
-        keys.events.clear()
-        release_all_buttons()
-        keys.reset()
 
     process_hold_timers(int(time.monotonic() * 1000))
     time.sleep(0.005)
