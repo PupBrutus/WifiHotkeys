@@ -266,13 +266,13 @@ def normalize_config(config):
                 continue
             if "hardwareButton" not in spec and command_id in button_lookup:
                 spec["hardwareButton"] = button_lookup[command_id]
-            if "name" not in spec and isinstance(spec.get("label", ""), str):
+            if "name" not in spec and isinstance(spec.get("label"), str):
                 spec["name"] = spec["label"]
 
     for spec in commands.values():
         if not isinstance(spec, dict):
             continue
-        if "name" not in spec and isinstance(spec.get("label", ""), str):
+        if "name" not in spec and isinstance(spec.get("label"), str):
             spec["name"] = spec["label"]
         if "label" in spec:
             del spec["label"]
@@ -336,7 +336,12 @@ def load_config():
         print("Config load fallback:", error)
 
     fallback = deep_copy_default_config()
-    save_config(fallback)
+    try:
+        save_config(fallback)
+    except Exception as error:
+        # boot.py leaves storage read-only while the CIRCUITPY drive is enabled: run on the
+        # defaults in memory rather than stopping before the server and keypad start.
+        print("Default config not saved (storage read-only?):", error)
     return fallback
 
 
@@ -354,6 +359,54 @@ def validate_storage_writable():
         return False, str(error)
 
 
+# ---- Keys held down on purpose ----
+# Several things can hold keys at once: whileHeld buttons, the Alt-Tab hold, and {KEY:DOWN}
+# message tokens. Each holder takes a reference on its keycodes, and a key is let go only when
+# nothing holds it any more. One-shot presses release only the keys nobody holds, so they can't
+# cut off push-to-talk or a modifier another button is holding (adafruit_hid's send() and
+# write() release every key, so they are not used).
+held_refs = {}  # keycode -> number of holders
+
+
+def press_keys(keycodes):
+    """Press keycodes. The HID report holds at most six non-modifier keys; on that rollover
+    error, undo the keys this call added and raise ValueError."""
+    try:
+        keyboard.press(*keycodes)
+    except ValueError:
+        stray = [k for k in keycodes if not held_refs.get(k)]
+        if stray:
+            keyboard.release(*stray)
+        raise ValueError("Too many keys held at once")
+
+
+def hold_keys(keycodes):
+    press_keys(keycodes)
+    for k in keycodes:
+        held_refs[k] = held_refs.get(k, 0) + 1
+
+
+def unhold_keys(keycodes):
+    free = []
+    for k in keycodes:
+        count = held_refs.get(k, 0) - 1
+        if count > 0:
+            held_refs[k] = count
+        else:
+            held_refs.pop(k, None)
+            free.append(k)
+    if free:
+        keyboard.release(*free)
+
+
+def tap_keys(keycodes):
+    """Press and release keycodes, leaving down any that a holder still needs."""
+    press_keys(keycodes)
+    free = [k for k in keycodes if not held_refs.get(k)]
+    if free:
+        keyboard.release(*free)
+
+
 def execute_command(command_id):
     command = config["commands"].get(command_id)
     if not command:
@@ -367,7 +420,10 @@ def execute_command(command_id):
                 return False, "Invalid key in command"
             keycodes.append(keycode)
 
-        keyboard.send(*keycodes)
+        try:
+            tap_keys(keycodes)
+        except ValueError as error:
+            return False, str(error)
         time.sleep(0.08)
         return True, "ok"
     if command_type == "hold":
@@ -427,7 +483,10 @@ def start_command(button_number, command_id):
         keycodes = command_keycodes(command_id)
         if keycodes is None:
             return False, "Invalid key in command"
-        keyboard.press(*keycodes)
+        try:
+            hold_keys(keycodes)
+        except ValueError as error:
+            return False, str(error)
         held_keys[button_number] = keycodes
         return True, "held"
     return execute_command(command_id)
@@ -453,7 +512,7 @@ def on_button_pressed(button_number, ticks):
 def on_button_released(button_number):
     keycodes = held_keys.pop(button_number, None)
     if keycodes:
-        keyboard.release(*keycodes)
+        unhold_keys(keycodes)
         return
     if pending_holds.pop(button_number, None) is not None:
         command_id = get_button_mapping().get(button_number)   # released early: a tap
@@ -474,7 +533,7 @@ def process_pending_holds(now_ticks):
 def release_all_buttons():
     pending_holds.clear()
     for keycodes in held_keys.values():
-        keyboard.release(*keycodes)
+        unhold_keys(keycodes)
     held_keys.clear()
 
 
@@ -484,7 +543,7 @@ def send_text_message(text):
         if text[i] == '{':
             close_idx = text.find('}', i)
             if close_idx == -1:
-                keyboard_layout.write(text[i])
+                tap_keys(keyboard_layout.keycodes(text[i]))
                 i += 1
                 continue
             
@@ -496,18 +555,18 @@ def send_text_message(text):
                 keycode = getattr(Keycode, key_name, None)
                 if keycode is not None:
                     if action == "DOWN":
-                        keyboard.press(keycode)
+                        hold_keys([keycode])
                     elif action == "UP":
-                        keyboard.release(keycode)
+                        unhold_keys([keycode])
             else:
                 key_name = token.strip().upper()
                 keycode = getattr(Keycode, key_name, None)
                 if keycode is not None:
-                    keyboard.send(keycode)
+                    tap_keys([keycode])
             
             i = close_idx + 1
         else:
-            keyboard_layout.write(text[i])
+            tap_keys(keyboard_layout.keycodes(text[i]))
             i += 1
         time.sleep(0.01)
     
@@ -529,7 +588,10 @@ def execute_hold_command(command_id, command):
 
     state = hold_states.get(command_id)
     if not state or not state.get("active"):
-        keyboard.press(hold_keycode)
+        try:
+            hold_keys([hold_keycode])
+        except ValueError as error:
+            return False, str(error)
         state = {
             "active": True,
             "hold_keycode": hold_keycode,
@@ -538,8 +600,10 @@ def execute_hold_command(command_id, command):
         }
         hold_states[command_id] = state
 
-    keyboard.press(tap_keycode)
-    keyboard.release(tap_keycode)
+    try:
+        tap_keys([tap_keycode])
+    except ValueError as error:
+        return False, str(error)
 
     now_ms = int(time.monotonic() * 1000)
     state["last_press_ms"] = now_ms
@@ -562,14 +626,14 @@ def process_hold_timers(now_ms):
         state = hold_states.get(command_id)
         if not state or not state.get("active"):
             continue
-        keyboard.release(state.get("hold_keycode"))
+        unhold_keys([state.get("hold_keycode")])
         state["active"] = False
 
 
 def release_all_holds():
     for state in hold_states.values():
         if state.get("active"):
-            keyboard.release(state.get("hold_keycode"))
+            unhold_keys([state.get("hold_keycode")])
             state["active"] = False
 
 
@@ -598,7 +662,7 @@ def start_fallback_ap():
     try:
         wifi.radio.start_ap(AP_SSID, AP_PASSWORD)
         print("Fallback AP started:", AP_SSID)
-        print("AP IP address is", wifi.radio.ipv4_address)
+        print("AP IP address is", wifi.radio.ipv4_address_ap)
         return True
     except Exception as error:
         print("Fallback AP start failed:", error)
@@ -610,8 +674,13 @@ def start_server():
     pool = socketpool.SocketPool(wifi.radio)
     server = Server(pool, debug=False)
     register_routes(server)
-    server.start(str(wifi.radio.ipv4_address), PORT)
-    print("Server started")
+    address = wifi.radio.ipv4_address or wifi.radio.ipv4_address_ap
+    if address is None:
+        server = None
+        print("Server not started: no network address")
+        return
+    server.start(str(address), PORT)
+    print("Server started on", address)
 
 
 def stop_server():
@@ -750,12 +819,14 @@ def register_routes(http_server):
                 clearCookie('hotkeys_token');
                 }
                 setStatus(token ? 'API token saved' : 'API token cleared');
+                reloadConfig();
             }
 
             function clearToken() {
                 clearCookie('hotkeys_token');
                 document.getElementById('apiToken').value = '';
                 setStatus('API token cleared');
+                reloadConfig();
             }
 
             function renderButtons() {
@@ -1019,6 +1090,16 @@ def make_key_matrix():
         return keypad.KeyMatrix(ROW_PINS, COL_PINS, **options)
 
 
+def handle_key_event(button_number, pressed, timestamp):
+    # Events can queue while a web request runs. Settle holds that came due before this
+    # event first, so a long press whose release was queued still counts as a hold.
+    process_pending_holds(timestamp)
+    if pressed:
+        on_button_pressed(button_number, timestamp)
+    else:
+        on_button_released(button_number)
+
+
 keys = make_key_matrix()
 key_event = keypad.Event()
 
@@ -1030,12 +1111,14 @@ while True:
             print("Server poll error:", error)
 
     # WiFi disable switch is evaluated only at boot.
-    while keys.events.get_into(key_event):
-        button_number = key_event.key_number + 1
-        if key_event.pressed:
-            on_button_pressed(button_number, key_event.timestamp)
-        else:
-            on_button_released(button_number)
+    try:
+        while keys.events.get_into(key_event):
+            handle_key_event(key_event.key_number + 1, key_event.pressed, key_event.timestamp)
+        process_pending_holds(supervisor.ticks_ms())
+    except Exception as error:
+        # Never let one bad press stop scanning: report it and let go of every held key.
+        print("Key handling error:", error)
+        release_all_buttons()
     if keys.events.overflowed:
         # Events were lost, so presses and releases may no longer pair up: let go of
         # everything and rescan (keys still down then report a fresh press).
@@ -1044,6 +1127,5 @@ while True:
         release_all_buttons()
         keys.reset()
 
-    process_pending_holds(supervisor.ticks_ms())
     process_hold_timers(int(time.monotonic() * 1000))
     time.sleep(0.005)

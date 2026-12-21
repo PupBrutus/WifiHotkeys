@@ -20,7 +20,8 @@ function Resolve-SerialPort {
         [string]$RequestedPort
     )
 
-    $allPorts = [System.IO.Ports.SerialPort]::GetPortNames() | Sort-Object
+    # @(...) keeps a single port as a one-item array; a bare string would index to its first letter.
+    $allPorts = @([System.IO.Ports.SerialPort]::GetPortNames() | Sort-Object)
     if (-not $allPorts -or $allPorts.Count -eq 0) {
         throw 'No serial ports detected.'
     }
@@ -119,6 +120,7 @@ if (-not (Test-Path -LiteralPath $targetRoot)) {
 $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 $filesToCopy = @(
+    @{ Source = (Join-Path $scriptRoot 'boot.py'); Target = (Join-Path $targetRoot 'boot.py') },
     @{ Source = (Join-Path $scriptRoot 'code.py'); Target = (Join-Path $targetRoot 'code.py') },
     @{ Source = (Join-Path $scriptRoot 'keyconfig.json'); Target = (Join-Path $targetRoot 'keyconfig.json') }
 )
