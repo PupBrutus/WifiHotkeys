@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "commands": {
+    "previousPreset": {
+      "name": "Previous Preset",
+      "description": "ProjectMAR: load previous preset (P)",
+      "icon": "previous",
+      "type": "hotkey",
+      "keys": ["P"],
+      "hardwareButton": 1
+    },
+    "nextPreset": {
+      "name": "Next Preset",
+      "description": "ProjectMAR: load next preset (N)",
+      "icon": "next",
+      "type": "hotkey",
+      "keys": ["N"],
+      "hardwareButton": 2
+    },
+    "presetLock": {
+      "name": "Lock Preset",
+      "description": "ProjectMAR: toggle preset lock (Space)",
+      "icon": "lock",
+      "type": "hotkey",
+      "keys": ["SPACE"],
+      "hardwareButton": 3
+    },
+    "shuffleToggle": {
+      "name": "Shuffle",
+      "description": "ProjectMAR: toggle playlist shuffle (Ctrl+Y)",
+      "icon": "shuffle",
+      "type": "hotkey",
+      "keys": ["CONTROL", "Y"],
+      "hardwareButton": 4
+    },
+    "beatSensitivityUp": {
+      "name": "Beat Sensitivity +",
+      "description": "ProjectMAR: increase beat sensitivity by 0.1 (Up Arrow)",
+      "icon": "up",
+      "type": "hotkey",
+      "keys": ["UP_ARROW"],
+      "hardwareButton": 5
+    },
+    "beatSensitivityDown": {
+      "name": "Beat Sensitivity -",
+      "description": "ProjectMAR: decrease beat sensitivity by 0.1 (Down Arrow)",
+      "icon": "down",
+      "type": "hotkey",
+      "keys": ["DOWN_ARROW"],
+      "hardwareButton": 6
+    },
+    "fullscreenToggle": {
+      "name": "Fullscreen",
+      "description": "ProjectMAR: toggle fullscreen (Ctrl+F; Escape does the same)",
+      "icon": "fullscreen",
+      "type": "hotkey",
+      "keys": ["CONTROL", "F"],
+      "hardwareButton": 7
+    },
+    "deletePreset": {
+      "name": "Delete Preset",
+      "description": "ProjectMAR: permanently delete the current preset file from disk (Delete). Web only, no hardware button.",
+      "icon": "delete",
+      "type": "hotkey",
+      "keys": ["DELETE"],
+      "hardwareButton": null
+    },
+    "exitProjectMAR": {
+      "name": "Exit ProjectMAR",
+      "description": "ProjectMAR: quit the application (Ctrl+Q). Web only, no hardware button.",
+      "icon": "exit",
+      "type": "hotkey",
+      "keys": ["CONTROL", "Q"],
+      "hardwareButton": null
+    }
+  }
+}
