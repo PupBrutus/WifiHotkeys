@@ -581,11 +581,15 @@ def parse_message(text):
 
 def send_text_message(text):
     """Queue text to be typed; returns the number of key steps queued."""
-    global message_steps, message_next
+    global message_steps, message_next, message_last_ticks
     steps = parse_message(text)
     pending = len(message_steps) - message_next
     if pending + len(steps) > MAX_QUEUED_STEPS:
         raise ValueError("Still typing an earlier message; try again shortly")
+    if pending == 0:
+        # Start timing from now: ticks_ms starts near its wrap point at power-on and wraps every
+        # few days, so a stale timestamp could otherwise hold the first step back.
+        message_last_ticks = (supervisor.ticks_ms() - MESSAGE_STEP_MS) & TICKS_MAX
     if message_next:
         message_steps = message_steps[message_next:]
         message_next = 0
