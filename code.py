@@ -30,6 +30,8 @@ MIN_HOLD_MS = 100
 MAX_HOLD_MS = 3000
 API_TOKEN = os.getenv("HOTKEYS_API_TOKEN")
 AP_SSID = os.getenv("WIFI_AP_SSID") or "WiFiHotkeys"
+# Shown as the web page's title and heading, to tell boards apart.
+DEVICE_NAME = str(os.getenv("HOTKEYS_DEVICE_NAME") or "").strip() or "WiFi Hotkeys"
 AP_PASSWORD = os.getenv("WIFI_AP_PASSWORD")
 MAX_JSON_BODY_BYTES = 4096
 MAX_MESSAGE_CHARS = 2048
@@ -138,6 +140,13 @@ def read_switch_active_low(pin):
 
 def deep_copy_default_config():
     return json.loads(json.dumps(DEFAULT_CONFIG))
+
+
+def html_escape(text):
+    """Text made safe to place in HTML: &, <, >, and quotes become entities."""
+    for raw, entity in (("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ('"', "&quot;"), ("'", "&#39;")):
+        text = text.replace(raw, entity)
+    return text
 
 
 def normalize_status(status):
@@ -789,7 +798,7 @@ def register_routes(http_server):
         html_content = """
         <html>
         <head>
-            <title>WiFi Hotkeys</title>
+            <title>__DEVICE_NAME__</title>
             <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
             <style>
             body { font-family: Arial, sans-serif; margin: 0; background: #111; color: #eee; }
@@ -816,7 +825,7 @@ def register_routes(http_server):
         </head>
         <body>
             <div class=\"wrap\">
-            <h1>WiFi Hotkeys</h1>
+            <h1>__DEVICE_NAME__</h1>
             <p id=\"status\">Loading config...</p>
 
             <div class=\"collapsible active\" onclick=\"toggleCollapsible(this)\">Button Matrix (1-16)</div>
@@ -1044,7 +1053,7 @@ def register_routes(http_server):
             </script>
         </body>
         </html>
-        """
+        """.replace("__DEVICE_NAME__", html_escape(DEVICE_NAME))
         return Response(request, html_content, content_type="text/html")
 
     @http_server.route("/api/config", GET)

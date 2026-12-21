@@ -57,6 +57,8 @@ HOTKEYS_API_TOKEN = "set-a-long-random-token"
 Notes:
 - If `HOTKEYS_API_TOKEN` is empty, API routes are open on your LAN.
 - Recommended: always set a non-empty token.
+- Optional `HOTKEYS_DEVICE_NAME = "Desk Pad"` replaces the "WiFi Hotkeys" title and heading of the
+  web page, to tell several boards apart.
 - `settings.toml` is gitignored so credentials are not committed.
 
 ## Deploy to Pico W
