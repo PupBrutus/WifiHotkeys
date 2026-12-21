@@ -17,7 +17,7 @@ Switch numbering is row-major:
 - `16 = R4-C4`
 
 GPIO mapping:
-- Rows: `GP2 (R1)`, `GP3 (R2)`, `GP4 (R3)`, `GP5 (R4)`
+- Rows: `GP5 (R1)`, `GP4 (R2)`, `GP3 (R3)`, `GP2 (R4)`
 - Cols: `GP6 (C1)`, `GP7 (C2)`, `GP8 (C3)`, `GP9 (C4)`
 
 ## Software requirements

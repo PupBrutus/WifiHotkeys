@@ -44,7 +44,8 @@ HTTP_STATUS_PHRASES = {
 
 # The only board-specific lines: change these pin names to move to another board
 # (an ESP32-S3, say). Diodes point from the columns to the rows (anodes on the column side).
-ROW_PINS = [board.GP2, board.GP3, board.GP4, board.GP5]
+# Rows are listed R1..R4; they are wired in reverse (R1 on GP5 ... R4 on GP2).
+ROW_PINS = [board.GP5, board.GP4, board.GP3, board.GP2]
 COL_PINS = [board.GP6, board.GP7, board.GP8, board.GP9]
 BUTTON_COUNT = len(ROW_PINS) * len(COL_PINS)
 
@@ -688,20 +689,28 @@ def release_all_holds():
 
 
 
+WIFI_CONNECT_ATTEMPTS = 4
+WIFI_RETRY_DELAY_S = 2
+
+
 def connect_wifi():
-    try:
-        if hasattr(wifi.radio, "enabled"):
-            wifi.radio.enabled = True
-        wifi.radio.connect(
-            os.getenv("CIRCUITPY_WIFI_SSID"),
-            os.getenv("CIRCUITPY_WIFI_PASSWORD"),
-        )
-        print("My MAC addr:", [hex(i) for i in wifi.radio.mac_address])
-        print("My IP address is", wifi.radio.ipv4_address)
-        return True
-    except Exception as error:
-        print("WiFi connect failed:", error)
-        return False
+    # Right after a reset the radio can miss the network on its first join ("No network with
+    # that ssid") though it is in range, so try a few times before falling back to the AP.
+    ssid = os.getenv("CIRCUITPY_WIFI_SSID")
+    password = os.getenv("CIRCUITPY_WIFI_PASSWORD")
+    for attempt in range(1, WIFI_CONNECT_ATTEMPTS + 1):
+        try:
+            if hasattr(wifi.radio, "enabled"):
+                wifi.radio.enabled = True
+            wifi.radio.connect(ssid, password)
+            print("My MAC addr:", [hex(i) for i in wifi.radio.mac_address])
+            print("My IP address is", wifi.radio.ipv4_address)
+            return True
+        except Exception as error:
+            print("WiFi connect attempt %d/%d failed: %s" % (attempt, WIFI_CONNECT_ATTEMPTS, error))
+            if attempt < WIFI_CONNECT_ATTEMPTS:
+                time.sleep(WIFI_RETRY_DELAY_S)
+    return False
 
 
 def start_fallback_ap():
