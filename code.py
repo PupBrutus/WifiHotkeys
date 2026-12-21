@@ -534,48 +534,88 @@ def process_pending_holds(now_ticks):
 
 def release_all_buttons():
     """Let go of everything: pending taps/holds, whileHeld buttons, the Alt-Tab hold and any
-    {KEY:DOWN} left by a message. Used on config changes and to recover from key errors."""
+    {KEY:DOWN} left by a message (a message still typing is cancelled). Used on config changes
+    and to recover from key errors."""
     pending_holds.clear()
     held_keys.clear()
+    cancel_message()
     release_all_holds()
     held_refs.clear()
     keyboard.release_all()
 
 
-def send_text_message(text):
+# ---- Typing messages ----
+# A message is parsed into key steps up front (so an unsupported character is rejected before
+# anything is typed), then typed one step every MESSAGE_STEP_MS from the main loop. Key scanning,
+# holds and the web server keep running while a long message types.
+MESSAGE_STEP_MS = 10
+MAX_QUEUED_STEPS = 2 * MAX_MESSAGE_CHARS
+message_steps = []      # (action, keycodes): action is "tap", "hold" or "unhold"
+message_next = 0        # index of the next step to type
+message_last_ticks = 0
+
+
+def parse_message(text):
+    """Text to key steps. {KEY} taps a key, {KEY:DOWN} / {KEY:UP} hold and release it; an
+    unknown key name in braces is skipped, and a '{' with no closing '}' is typed as is."""
+    steps = []
     i = 0
     while i < len(text):
-        if text[i] == '{':
-            close_idx = text.find('}', i)
-            if close_idx == -1:
-                tap_keys(keyboard_layout.keycodes(text[i]))
-                i += 1
-                continue
-            
-            token = text[i+1:close_idx]
-            if ':' in token:
-                key_name, action = token.split(':', 1)
-                key_name = key_name.strip().upper()
-                action = action.strip().upper()
-                keycode = getattr(Keycode, key_name, None)
-                if keycode is not None:
-                    if action == "DOWN":
-                        hold_keys([keycode])
-                    elif action == "UP":
-                        unhold_keys([keycode])
-            else:
-                key_name = token.strip().upper()
-                keycode = getattr(Keycode, key_name, None)
-                if keycode is not None:
-                    tap_keys([keycode])
-            
-            i = close_idx + 1
-        else:
-            tap_keys(keyboard_layout.keycodes(text[i]))
+        close_idx = text.find('}', i) if text[i] == '{' else -1
+        if close_idx == -1:
+            steps.append(("tap", tuple(keyboard_layout.keycodes(text[i]))))
             i += 1
-        time.sleep(0.01)
-    
-    time.sleep(0.08)
+            continue
+        token = text[i + 1:close_idx]
+        action = "tap"
+        key_name = token
+        if ':' in token:
+            key_name, action = token.split(':', 1)
+            action = {"DOWN": "hold", "UP": "unhold"}.get(action.strip().upper())
+        keycode = getattr(Keycode, key_name.strip().upper(), None)
+        if keycode is not None and action:
+            steps.append((action, (keycode,)))
+        i = close_idx + 1
+    return steps
+
+
+def send_text_message(text):
+    """Queue text to be typed; returns the number of key steps queued."""
+    global message_steps, message_next
+    steps = parse_message(text)
+    pending = len(message_steps) - message_next
+    if pending + len(steps) > MAX_QUEUED_STEPS:
+        raise ValueError("Still typing an earlier message; try again shortly")
+    if message_next:
+        message_steps = message_steps[message_next:]
+        message_next = 0
+    message_steps.extend(steps)
+    return len(steps)
+
+
+def process_message_queue(now_ticks):
+    """Type the next queued step once MESSAGE_STEP_MS has passed since the last one."""
+    global message_next, message_last_ticks
+    if message_next >= len(message_steps):
+        return
+    if ticks_diff(now_ticks, message_last_ticks) < MESSAGE_STEP_MS:
+        return
+    action, keycodes = message_steps[message_next]
+    message_next += 1
+    message_last_ticks = now_ticks
+    if message_next >= len(message_steps):
+        message_steps.clear()
+        message_next = 0
+    try:
+        {"tap": tap_keys, "hold": hold_keys, "unhold": unhold_keys}[action](list(keycodes))
+    except ValueError as error:
+        print("Message key skipped:", error)
+
+
+def cancel_message():
+    global message_next
+    message_steps.clear()
+    message_next = 0
 
 
 hold_states = {}
@@ -1027,8 +1067,8 @@ def register_routes(http_server):
                     {"error": "msg exceeds {} characters".format(MAX_MESSAGE_CHARS)},
                     status=400,
                 )
-            send_text_message(msg)
-            return json_response(request, {"ok": True})
+            queued = send_text_message(msg)
+            return json_response(request, {"ok": True, "queued": queued})
         except Exception as error:
             return json_response(request, {"error": str(error)}, status=400)
 
@@ -1057,8 +1097,11 @@ def register_routes(http_server):
                 {"error": "msg exceeds {} characters".format(MAX_MESSAGE_CHARS)},
                 status=400,
             )
-        send_text_message(msg)
-        return json_response(request, {"ok": True})
+        try:
+            queued = send_text_message(msg)
+        except ValueError as error:
+            return json_response(request, {"error": str(error)}, status=400)
+        return json_response(request, {"ok": True, "queued": queued})
 
 
 wifi_disabled = read_switch_active_low(WIFI_DISABLE_PIN)
@@ -1120,6 +1163,7 @@ while True:
         while keys.events.get_into(key_event):
             handle_key_event(key_event.key_number + 1, key_event.pressed, key_event.timestamp)
         process_pending_holds(supervisor.ticks_ms())
+        process_message_queue(supervisor.ticks_ms())
     except Exception as error:
         # Never let one bad press stop scanning: report it and let go of every held key.
         print("Key handling error:", error)

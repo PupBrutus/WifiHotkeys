@@ -194,7 +194,10 @@ curl -X POST "http://<pico-ip>:5000/api/execute" \
 ```
 
 ### POST `/api/message`
-Type plain text on host via HID keyboard layout.
+Type plain text on host via HID keyboard layout. The message is checked and queued, and the call returns
+at once (`{"ok": true, "queued": <key steps>}`); it then types at about 100 keys per second while the
+buttons keep working. A message with a character the keyboard layout can't type is rejected before
+anything is typed, and a new message is refused (400) while an earlier one still has a lot left to type.
 
 ```bash
 curl -X POST "http://<pico-ip>:5000/api/message" \
